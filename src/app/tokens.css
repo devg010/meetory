@@ -1,0 +1,61 @@
+:root {
+  --display: "Unbounded Variable", sans-serif;
+  --body: "Manrope Variable", sans-serif;
+  --input: system-ui, "Segoe UI", sans-serif;
+  --white: #fff;
+  --veil: rgb(12 18 33 / 42%);
+  --clear: transparent;
+  --pad: clamp(24px, 2.25vw, 32px);
+  --header: 72px;
+  color-scheme: light;
+  --page: #faf9f6;
+  --editor: #f2f0ea;
+  --surface: #fff;
+  --ink: #182033;
+  --muted: #606878;
+  --line: #e3e1da;
+  --border: #888982;
+  --handle: #797d86;
+  --primary: #245beb;
+  --accent: #245beb;
+  --hover: #1948c9;
+  --tint: #edf3ff;
+  --pale: #9bb6ff;
+  --danger: #ac2c29;
+  --active-light: var(--surface);
+  --active-dark: var(--clear);
+  --sun: var(--accent);
+  --moon: var(--muted);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #111318;
+  --editor: #0d0f13;
+  --surface: #191c23;
+  --ink: #f2f4f8;
+  --muted: #a4adbd;
+  --line: #2b303a;
+  --border: #707988;
+  --handle: #848fa2;
+  --primary: #285ce0;
+  --accent: #82a4ff;
+  --hover: #1f4fc7;
+  --tint: #202e50;
+  --pale: #4767ae;
+  --danger: #ff9996;
+  --active-light: var(--clear);
+  --active-dark: var(--surface);
+  --sun: var(--muted);
+  --moon: var(--accent);
+}
+@media (width<960px) {
+  :root {
+    --pad: 24px;
+    --header: 64px;
+  }
+}
+@media (width<600px) {
+  :root {
+    --pad: 16px;
+  }
+}
