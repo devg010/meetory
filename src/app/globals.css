@@ -317,6 +317,12 @@ textarea::placeholder {
   color: var(--ink);
   padding: 0 16px;
 }
+.copy-label {
+  display: grid;
+}
+.copy-label > span {
+  grid-area: 1 / 1;
+}
 article,
 .skeleton {
   width: 100%;

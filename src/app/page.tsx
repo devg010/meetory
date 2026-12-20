@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import {
   EXAMPLE,
   TEXT_LIMIT,
@@ -8,7 +8,7 @@ import {
   validateText,
   type Meeting,
 } from "../lib/meeting";
-import { summarize } from "../lib/summarize";
+import { summarizeWithTimeout } from "../lib/summarize";
 import { Header } from "./Header";
 import { Icon } from "./Icon";
 import { ExportButton } from "./ExportButton";
@@ -38,7 +38,12 @@ export default function Home() {
   const show = useRef<HTMLButtonElement>(null);
   const request = useRef<AbortController | null>(null);
 
-  useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => {
+    return () => {
+      request.current?.abort();
+      request.current = null;
+    };
+  }, []);
   useEffect(() => {
     if (meeting && matchMedia("(width < 960px)").matches) goTo(heading.current);
   }, [meeting]);
@@ -51,8 +56,9 @@ export default function Home() {
     setValidation(value.length > TEXT_LIMIT ? validateText(value) : "");
   }
 
-  async function submit() {
-    if (request.current) return;
+  async function submit(event: MouseEvent<HTMLButtonElement>) {
+    // Быстрый ответ может разблокировать кнопку до второго клика.
+    if (event.detail > 1 || request.current) return;
     const error = validateText(text);
     if (error) {
       setValidation(error);
@@ -65,16 +71,17 @@ export default function Home() {
     setCollapsed(false);
     setFailure("");
     setMeeting(null);
-    const signal = AbortSignal.any([
-      controller.signal,
-      AbortSignal.timeout(65_000),
-    ]);
-    const result = await summarize(text, signal);
-    if (controller.signal.aborted || controller !== request.current) return;
-    request.current = null;
-    setBusy(false);
-    if (typeof result === "string") setFailure(result);
-    else setMeeting(result);
+    try {
+      const result = await summarizeWithTimeout(text, controller);
+      if (controller !== request.current) return;
+      if (typeof result === "string") setFailure(result);
+      else setMeeting(result);
+    } finally {
+      if (controller === request.current) {
+        request.current = null;
+        setBusy(false);
+      }
+    }
   }
 
   function toggleEditor() {

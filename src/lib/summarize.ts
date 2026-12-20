@@ -38,3 +38,20 @@ export async function summarize(text: string, signal: AbortSignal): Promise<Meet
       : "Нет связи с сервером. Проверьте подключение.";
   }
 }
+
+export async function summarizeWithTimeout(text: string, controller: AbortController) {
+  const { signal } = controller;
+  if (signal.aborted) return timeout;
+
+  const timer = setTimeout(() => controller.abort(), 65_000);
+  try {
+    // Освобождаем форму и в случае, когда транспорт не реагирует на отмену.
+    const cancelled = new Promise<string>((resolve) => {
+      signal.onabort = () => resolve(timeout);
+    });
+    return await Promise.race([summarize(text, signal), cancelled]);
+  } finally {
+    clearTimeout(timer);
+    signal.onabort = null;
+  }
+}

@@ -32,7 +32,12 @@ export function CopyButton({ text, index }: { text: string; index?: number }) {
         title={label}
       >
         <Icon name={copied ? "check" : "copy"} />
-        {index === undefined && (copied ? "Скопировано" : label)}
+        {index === undefined && (
+          <span className="copy-label" aria-hidden="true">
+            <span className={copied ? "invisible" : ""}>{label}</span>
+            {copied && <span>Скопировано</span>}
+          </span>
+        )}
       </button>
       <span role="status" className="sr-only">
         {copied ? "Скопировано" : ""}

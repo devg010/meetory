@@ -15,14 +15,11 @@ function hasText(value: unknown): value is string {
   return text.length > 0 && !/^(?:null|undefined)\.?$/iu.test(text);
 }
 
+const placeholder =
+  /^(?:не\s+(?:указан|определ[её]н|назначен|задан|уточн[её]н)[аоы]?|не\s+уточнял(?:ся|ась|ось|ись)|неизвест(?:ен|н[оаы]?)|нет данных|n\/a|[-—–])\.?$/iu;
+
 function knownOrNull(value: unknown) {
-  return (
-    value === null ||
-    (hasText(value) &&
-      !/^(?:не\s+(?:указан|определ[её]н|назначен|задан)[аоы]?|неизвестн[оаы]?|нет данных|n\/a|[-—–])\.?$/iu.test(
-        value.trim(),
-      ))
-  );
+  return value === null || (hasText(value) && !placeholder.test(value.trim()));
 }
 
 export function isMeeting(data: unknown): data is Meeting {
@@ -47,8 +44,8 @@ export function isMeeting(data: unknown): data is Meeting {
 }
 
 export function textError(text: string) {
-  if (text.length > TEXT_LIMIT) return "TEXT_TOO_LONG";
-  return text.trim() ? null : "EMPTY_TEXT";
+  if (!/[^\s\u200B]/u.test(text)) return "EMPTY_TEXT";
+  return text.length > TEXT_LIMIT ? "TEXT_TOO_LONG" : null;
 }
 
 export function validateText(text: string) {

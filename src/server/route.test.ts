@@ -271,3 +271,19 @@ test("После усечения следующий ручной запрос �
   assert.deepEqual(await (await send()).json(), meeting);
   assert.equal(call.mock.callCount(), 2);
 });
+
+for (const field of [{ assignee: "Неизвестен" }, { deadline: "Не уточнялся" }]) {
+  test("Ответ с заглушкой отклоняется целиком — " + Object.keys(field)[0], async () => {
+    const content = JSON.stringify({ ...meeting, tasks: [task, { ...task, ...field }] });
+    const call = mock.method(globalThis, "fetch", async () => reply(content));
+    await expectError(await send(), 502, "INVALID_MODEL_RESPONSE");
+    assert.equal(call.mock.callCount(), 1);
+  });
+}
+
+test("Невидимый ввод и 50 001 пробел не передаются модели", async () => {
+  const call = mock.method(globalThis, "fetch", async () => reply());
+  for (const text of ["\u200B", " \t\u200B\n", " ".repeat(50_001)])
+    await expectError(await send(JSON.stringify({ text })), 400, "EMPTY_TEXT");
+  assert.equal(call.mock.callCount(), 0);
+});

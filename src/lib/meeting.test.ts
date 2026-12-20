@@ -39,3 +39,23 @@ test("Счётчик учитывает пробелы и переносы до 
   assert.equal(validateText(text + "\n "), "Сократите текст на 1 симв.");
   assert.equal(validateText(" ".repeat(50_000)), "Введите текст встречи");
 });
+
+test("Пустота имеет приоритет над длиной, включая пробел нулевой ширины", () => {
+  for (const text of ["\u200B", " \n\u200B\t ", " ".repeat(TEXT_LIMIT + 1)])
+    assert.equal(validateText(text), "Введите текст встречи");
+  const full = "😀".repeat(25_000);
+  assert.equal(validateText(full), "");
+  assert.equal(validateText(full + " "), "Сократите текст на 1 симв.");
+  assert.equal(validateText("\u200B" + full), "Сократите текст на 1 симв.");
+});
+
+test("Заглушка отклоняется только при совпадении со всем полем", () => {
+  const task = { title: "Подготовить макет", assignee: "Анна Неизвестная", deadline: null };
+  const valid = { summary: "Решили подготовить макет.", tasks: [task] };
+  assert.ok(isMeeting(valid));
+  for (const value of [" Неизвестен. ", "НЕ УТОЧНЯЛСЯ", "не уточнялась"])
+    assert.ok(!isMeeting({ ...valid, tasks: [{ ...task, deadline: value }] }));
+  const text = meetingText(valid);
+  assert.match(text, /Анна Неизвестная/);
+  assert.doesNotMatch(text, /Срок|null/);
+});
