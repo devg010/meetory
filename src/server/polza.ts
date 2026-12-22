@@ -36,7 +36,7 @@ export async function analyze(
 ): Promise<Meeting | ErrorCode> {
   const key = process.env.POLZA_API_KEY?.trim();
   const model = process.env.POLZA_MODEL;
-  if (!key || model !== "deepseek/deepseek-v4-pro") {
+  if (!key || model !== "deepseek/deepseek-v4.1-flash-1214") {
     console.warn(!key ? "POLZA_KEY_MISSING" : "POLZA_MODEL_INVALID");
     return "SERVICE_UNAVAILABLE";
   }

@@ -1,4 +1,4 @@
-export const model = "deepseek/deepseek-v4-pro";
+export const model = "deepseek/deepseek-v4.1-flash-1214";
 export const base = "https://polza.ai/api/v1";
 
 export function requestOptions(key: string): RequestInit {

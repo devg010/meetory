@@ -22,7 +22,7 @@ npm -v
 
 ```dotenv
 POLZA_API_KEY=
-POLZA_MODEL=deepseek/deepseek-v4-pro
+POLZA_MODEL=deepseek/deepseek-v4.1-flash-1214
 ```
 
 Сохраните Ctrl+S, закройте вкладку. После изменения настроек перезапускайте сервер. Без ключа страница откроется, при отправке появится сообщение о недоступности анализа.

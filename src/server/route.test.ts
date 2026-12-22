@@ -3,7 +3,7 @@ import test, { beforeEach, afterEach, mock } from "node:test";
 import { POST } from "../app/api/summarize/route.ts";
 import { systemPrompt } from "./prompt.ts";
 
-const model = "deepseek/deepseek-v4-pro";
+const model = "deepseek/deepseek-v4.1-flash-1214";
 const text = "  Яна проверит договор.\nСверить счёт к среде.";
 const task = { title: "Проверить договор", assignee: "Яна", deadline: null };
 const meeting = {
